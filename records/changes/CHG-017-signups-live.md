@@ -17,7 +17,7 @@ Dated by the founder, 2026-11-07:
 ## The production database
 
 - **New:** the D1 database `uncost-signups-live`, created on 2026-11-07 with location hint `enam` (eastern North America). Migration `0001_signups.sql` is applied: 8 tables, 5 indexes and 4 triggers. Read back after the migration, every table was empty.
-- **Kept:** the preview's database `uncost-signups` is left untouched as the test record. At go-live it held the preview's test rows only: 11 people, 9 Pledge rows, 11 updates subscriptions, 26 consent events, 33 link tokens, 12 suppression rows and 44 audit notes. **It is to be deleted on or after 2026-12-07** (30 days).
+- **Kept:** the preview's database `uncost-signups` is left untouched as the test record. At go-live it held the preview's test rows only: 11 people, 9 Pledge rows, 11 updates subscriptions, 26 consent events, 33 link tokens, 12 suppression rows and 44 audit notes. It was to be deleted on or after 2026-12-07 (30 days). **Deleted on 2026-12-07** (see follow-up 2).
 - **This replaces CHG-013's checklist step 2,** which recreated `uncost-signups` empty. No test row or test suppression reaches the new database. Every `HMAC_KEY_V<n>` stays set.
 
 ## The Worker (`uncost-org/uncost-api`)
@@ -101,7 +101,7 @@ The founder did these on 2026-11-07, then re-ran the production deploy with the 
 ## Follow-ups
 
 1. **When Postmark refuses an inactive address (ErrorCode 406), no local suppression row is added.** The Worker logs "not sent" and nothing more. Postmark still blocks the address, but our own do-not-email list doesn't know about it, and the sign-up waits for the retention job. One possible fix in `uncost-org/uncost-api` is to treat 406 as a hard bounce for that address. Founder's call. Done in [uncost-org/uncost-api#5](https://github.com/uncost-org/uncost-api/pull/5), deployed 2026-11-07 as `2a9661be` (above).
-2. **Delete the test database `uncost-signups` on or after 2026-12-07.**
+2. **Delete the test database `uncost-signups` on or after 2026-12-07.** Done: deleted by the founder in the Cloudflare dashboard on 2026-12-07 at about 04:51 UTC (founder-supplied; a dashboard screenshot was shared at the time). On 2026-12-09 `npx wrangler d1 list` no longer showed it, and a lookup by name or id (`23347e66-38b6-488a-ba77-2f8df5300663`) found nothing (checked). The last counts on record are the go-live counts above; they were not read again before deletion. The production database `uncost-signups-live` (`5702379b-385b-4546-b0d2-4093a7bd9ed0`) is unchanged, and the Worker `uncost-signups` (version `2a9661be`) is bound to it.
 3. **The rate limit in /privacy/:** §2 and §3 name the rate limit only for the contact form. Since 2026-11-07 it also covers the two sign-up forms. Changing that wording is a notice change (POL-002), so it is listed here, not made. Done in [CHG-018](CHG-018-privacy-rate-limit.md).
 4. **Preview deployments made before the preview's `SIGNUPS` binding was removed keep it.** They are behind Access, but a sign-up on one would still reach the production database until they are redeployed or deleted. Done on 2026-11-07, with the founder's approval:
    - **Deleted, at about 13:33 UTC:** all 24 preview deployments made before 12:35 UTC that day, when the binding was removed. 24 deleted, 0 failed, and every command named the project `uncost-site-preview`.
